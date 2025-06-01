@@ -49,6 +49,7 @@
                 </configuration>
             </plugin>
             
+            <!-- Plugin pentru rularea aplicației principale -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
@@ -56,6 +57,24 @@
                 <configuration>
                     <mainClass>ro.univ.catalog.Main</mainClass>
                 </configuration>
+                <executions>
+                    <!-- Configurare pentru aplicația principală -->
+                    <execution>
+                        <id>run-app</id>
+                        <configuration>
+                            <mainClass>ro.univ.catalog.Main</mainClass>
+                            <classpathScope>runtime</classpathScope>
+                        </configuration>
+                    </execution>
+                    <!-- Configurare pentru teste -->
+                    <execution>
+                        <id>run-test</id>
+                        <configuration>
+                            <mainClass>ro.univ.catalog.TestAllDAO</mainClass>
+                            <classpathScope>test</classpathScope>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
 
             <plugin>
