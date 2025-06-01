@@ -363,16 +363,6 @@ mvn exec:java -Daudit.verbose=true
 - Pregătit pentru extension cu audit hooks pentru sisteme externe
 - Thread safety pentru deployment în production environments
 
-## 🤝 Contribuții
-
-Pentru contribuții la proiectul v2.0 Enterprise:
-
-1. Fork repository-ul
-2. Creează un branch nou: `git checkout -b feature/nova-functionalitate-enterprise`
-3. Implementează cu audit integrat și testează thoroughly
-4. Commit cu mesaje descriptive incluzând audit impact
-5. Push și creează Pull Request cu documentație audit
-
 ## 📝 Licență
 
 Acest proiect este dezvoltat în scop educațional pentru demonstrarea conceptelor enterprise:
