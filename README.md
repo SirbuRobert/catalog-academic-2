@@ -267,4 +267,4 @@ Acest proiect este dezvoltat în scop educațional pentru demonstrarea conceptel
 - ✅ **Performance optimizations**
 - ✅ **Professional database design**
 
-**Proiect evoluat de la POO la Enterprise Architecture cu ❤️ în Java**
+**Proiect dezvoltat cu ❤️ în Java**
