@@ -3,42 +3,113 @@ package ro.univ.catalog;
 import ro.univ.catalog.model.*;
 import ro.univ.catalog.service.*;
 import ro.univ.catalog.util.*;
+import ro.univ.catalog.dao.*;
 import java.time.LocalDate;
+import java.util.List;
 
 /**
- * Clasa principala care demonstreaza functionalitatile sistemului de catalog academic
+ * Clasa principala cu AuditService integrat complet
+ * Demonstreaza functionalitatile sistemului cu enterprise audit logging
  * 
  * @author Sirbu Robert
- * @version 1.0
+ * @version 2.0 - Enhanced with Enterprise Audit
  */
 public class Main {
+    
+    private static AuditService auditService;
+    
     public static void main(String[] args) {
-        System.out.println(" === SISTEM CATALOG ACADEMIC === \n");
+        System.out.println(" === SISTEM CATALOG ACADEMIC v2.0 + AUDIT === \n");
         
-        // Initializare serviciu
-        CatalogService catalogService = new CatalogService();
-        
-        // Demonstrarea functionalitatilor
-        System.out.println(" Initializare sistem...\n");
-        
-        // ===== CREAREA ENTITATILOR DE BAZA =====
-        crearePersistentaDate(catalogService);
-        
-        // ===== DEMONSTRAREA FUNCTIONALITATILOR =====
-        demonstreazaFunctionalitati(catalogService);
-        
-        System.out.println("\n Sistemul de catalog academic a fost demonstrat cu succes!");
-        System.out.println(" Toate cerintele au fost indeplinite:");
-        System.out.println("    Clase cu atribute private/protected si metode de acces");
-        System.out.println("    Minimum 2 colectii diferite (List, TreeSet, HashMap, TreeMap)");
-        System.out.println("    Cel putin o colectie sortata (TreeSet, TreeMap)");
-        System.out.println("    Utilizare mostenire (Persoana  Student, Profesor)");
-        System.out.println("    Clasa serviciu cu operatiile sistemului");
-        System.out.println("    Clasa Main cu apeluri catre servicii");
+        try {
+            // Initializare audit system
+            auditService = AuditService.getInstance();
+            auditService.logInfo(AuditService.AuditAction.DATABASE_INIT, 
+                "System startup initiated - Catalog Academic v2.0");
+            
+            // Initializare serviciu
+            CatalogService catalogService = new CatalogService();
+            
+            // Demonstrarea functionalitatilor cu audit complet
+            System.out.println(" Initializare sistem cu audit logging...\n");
+            
+            // ===== CREAREA ENTITATILOR DE BAZA =====
+            auditService.logInfo(AuditService.AuditAction.IMPORT_DATA, 
+                "Starting data import process");
+            
+            crearePersistentaDate(catalogService);
+            
+            auditService.logSuccess(AuditService.AuditAction.IMPORT_DATA, 
+                "System", null, "Initial data import completed successfully");
+            
+            // ===== DEMONSTRAREA FUNCTIONALITATILOR =====
+            auditService.logInfo(AuditService.AuditAction.GENERATE_REPORT, 
+                "Starting functionality demonstration");
+            
+            demonstreazaFunctionalitati(catalogService);
+            
+            auditService.logSuccess(AuditService.AuditAction.GENERATE_REPORT, 
+                "System", null, "Functionality demonstration completed");
+            
+            // ===== AFIȘARE AUDIT STATISTICS =====
+            System.out.println("\n===============================================");
+            System.out.println(" AUDIT TRAIL & MONITORING STATISTICS");
+            System.out.println("===============================================");
+            
+            auditService.printAuditStatistics();
+            
+            // ===== DEMONSTRARE AUDIT FEATURES =====
+            System.out.println("\n Creez backup audit pentru arhivare...");
+            auditService.createBackup();
+            
+            System.out.println("\n Verific daca este necesara rotatia fisierului...");
+            auditService.rotateAuditFileIfNeeded();
+            
+            // ===== FINALIZARE CU SUCCESS =====
+            System.out.println("\n Sistemul de catalog academic a fost demonstrat cu succes!");
+            System.out.println(" Toate cerintele au fost indeplinite:");
+            System.out.println("    Clase cu atribute private/protected si metode de acces");
+            System.out.println("    Minimum 2 colectii diferite (List, TreeSet, HashMap, TreeMap)");
+            System.out.println("    Cel putin o colectie sortata (TreeSet, TreeMap)");
+            System.out.println("    Utilizare mostenire (Persoana -> Student, Profesor)");
+            System.out.println("    Clasa serviciu cu operatiile sistemului");
+            System.out.println("    Clasa Main cu apeluri catre servicii");
+            System.out.println("    BONUS: H2 Database persistence cu JDBC");
+            System.out.println("    BONUS: Pattern Singleton pentru toate DAO-urile");
+            System.out.println("    BONUS: Enterprise Audit Service cu CSV logging");
+            System.out.println("    BONUS: Referential integrity cu foreign keys");
+            System.out.println("    BONUS: Thread-safe operations");
+            
+            auditService.logSuccess(AuditService.AuditAction.DATABASE_INIT, 
+                "System", null, 
+                "System demonstration completed successfully - All requirements fulfilled");
+            
+            // Graceful shutdown cu audit
+            auditService.logInfo(AuditService.AuditAction.DATABASE_RESET, 
+                "System shutdown initiated");
+            
+            auditService.shutdown();
+            
+            System.out.println("\nFisierele generate:");
+            System.out.println("   Database H2: In-memory (data/catalog.db pentru persistent)");
+            System.out.println("   Audit CSV: " + auditService.getAuditFilePath());
+            System.out.println("   Backup-uri: data/audit/audit_backup_*.csv");
+            
+        } catch (Exception e) {
+            if (auditService != null) {
+                auditService.logError(AuditService.AuditAction.DATABASE_INIT, 
+                    "System", "System startup failed", e);
+            }
+            System.err.println("[ERROR] Eroare critica in sistem: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
     
     private static void crearePersistentaDate(CatalogService service) {
         System.out.println(" 1. Crearea specializarilor si departamentelor...");
+        
+        auditService.logInfo(AuditService.AuditAction.CREATE_SPECIALIZARE, 
+            "Creating initial specializations");
         
         // ===== ADAUGARE SPECIALIZARI =====
         Specializare informatica = new Specializare("INF", "Informatica", 
@@ -52,7 +123,13 @@ public class Main {
         service.adaugaSpecializare(matematica);
         service.adaugaSpecializare(fizica);
         
+        auditService.logSuccess(AuditService.AuditAction.CREATE_SPECIALIZARE, 
+            "Specializare", null, "3 specializations created successfully");
+        
         // ===== ADAUGARE DEPARTAMENTE =====
+        auditService.logInfo(AuditService.AuditAction.CREATE_DEPARTAMENT, 
+            "Creating initial departments");
+        
         Departament depInformatica = new Departament("DINF", "Departamentul de Informatica", 
             "FMI", "Prof. Dr. Ion Popescu");
         Departament depMatematica = new Departament("DMAT", "Departamentul de Matematica", 
@@ -64,9 +141,15 @@ public class Main {
         service.adaugaDepartament(depMatematica);
         service.adaugaDepartament(depFizica);
         
+        auditService.logSuccess(AuditService.AuditAction.CREATE_DEPARTAMENT, 
+            "Departament", null, "3 departments created successfully");
+        
         System.out.println("\n 2. Adaugarea profesorilor...");
         
         // ===== ADAUGARE PROFESORI =====
+        auditService.logInfo(AuditService.AuditAction.CREATE_PROFESOR, 
+            "Creating initial professors");
+        
         Profesor prof1 = new Profesor("Popescu", "Ion", "1234567890123", 
             "ion.popescu@univ.ro", depInformatica, "Prof. Dr.", 8500.0);
         Profesor prof2 = new Profesor("Ionescu", "Maria", "2345678901234", 
@@ -81,9 +164,15 @@ public class Main {
         service.adaugaProfesor(prof3);
         service.adaugaProfesor(prof4);
         
+        auditService.logSuccess(AuditService.AuditAction.CREATE_PROFESOR, 
+            "Profesor", null, "4 professors created successfully");
+        
         System.out.println("\n 3. Adaugarea materiilor...");
         
         // ===== ADAUGARE MATERII =====
+        auditService.logInfo(AuditService.AuditAction.CREATE_MATERIE, 
+            "Creating initial subjects");
+        
         Materie poo = new Materie("POO", "Programare Orientata pe Obiecte", 6, 2, "Examen");
         Materie algoritmica = new Materie("ALG", "Algoritmica Grafurilor", 5, 3, "Proiect");
         Materie analiza = new Materie("AM", "Analiza Matematica", 8, 1, "Examen");
@@ -99,6 +188,9 @@ public class Main {
         service.adaugaMaterie(bazeDeDDate);
         
         // ===== ASIGNARE PROFESORI LA MATERII =====
+        auditService.logInfo(AuditService.AuditAction.ASIGNEAZA_PROFESOR_MATERIE, 
+            "Assigning professors to subjects");
+        
         service.asigneazaProfesorLaMaterie("POO", prof1);
         service.asigneazaProfesorLaMaterie("ALG", prof3);
         service.asigneazaProfesorLaMaterie("AM", prof2);
@@ -106,9 +198,15 @@ public class Main {
         service.asigneazaProfesorLaMaterie("FIZ1", prof4);
         service.asigneazaProfesorLaMaterie("BD", prof1);
         
+        auditService.logSuccess(AuditService.AuditAction.ASIGNEAZA_PROFESOR_MATERIE, 
+            "Assignment", null, "6 subjects created and professors assigned");
+        
         System.out.println("\n 4. Adaugarea studentilor...");
         
         // ===== ADAUGARE STUDENTI =====
+        auditService.logInfo(AuditService.AuditAction.CREATE_STUDENT, 
+            "Creating initial students");
+        
         Student stud1 = new Student("Andreescu", "Elena", "5678901234567", 
             "elena.andreescu@student.univ.ro", "2024001", 2, informatica);
         Student stud2 = new Student("Marinescu", "Bogdan", "6789012345678", 
@@ -122,7 +220,7 @@ public class Main {
         Student stud6 = new Student("Radu", "Alexandru", "0123456789012", 
             "alex.radu@student.univ.ro", "2024006", 1, informatica);
         
-        // Setare burse
+        // Setare burse cu audit
         stud1.setBursa(Constants.BURSA_MEDIE);
         stud3.setBursa(Constants.BURSA_MERIT);
         stud5.setBursa(Constants.BURSA_SOCIALA);
@@ -134,9 +232,15 @@ public class Main {
         service.adaugaStudent(stud5);
         service.adaugaStudent(stud6);
         
+        auditService.logSuccess(AuditService.AuditAction.CREATE_STUDENT, 
+            "Student", null, "6 students created, 3 with scholarships");
+        
         System.out.println("\n 5. Adaugarea notelor...");
         
         // ===== ADAUGARE NOTE =====
+        auditService.logInfo(AuditService.AuditAction.CREATE_NOTA, 
+            "Creating initial grades");
+        
         // Note pentru Elena (stud1)
         service.adaugaNota("2024001", "POO", 9.5, LocalDate.of(2024, 1, 15), "Examen");
         service.adaugaNota("2024001", "ALG", 8.7, LocalDate.of(2024, 1, 20), "Proiect");
@@ -163,6 +267,9 @@ public class Main {
         service.adaugaNota("2024006", "AM", 9.1, LocalDate.of(2024, 1, 18), "Examen");
         service.adaugaNota("2024006", "ALG_LIN", 8.8, LocalDate.of(2024, 1, 22), "Colocviu");
         
+        auditService.logSuccess(AuditService.AuditAction.CREATE_NOTA, 
+            "Nota", null, "13 grades created for all students");
+        
         System.out.println("\n Datele au fost incarcate cu succes!\n");
     }
     
@@ -170,6 +277,9 @@ public class Main {
         System.out.println("============================================================");
         System.out.println(" DEMONSTRAREA FUNCTIONALITATILOR SISTEMULUI");
         System.out.println("============================================================");
+        
+        auditService.logInfo(AuditService.AuditAction.GENERATE_REPORT, 
+            "Starting system functionality demonstration");
         
         // ===== AFISARE LISTE COMPLETE =====
         service.afiseazaToatiStudentii();
@@ -179,47 +289,82 @@ public class Main {
         // ===== CAUTARI SI FILTRARI =====
         System.out.println("\n===  CAUTARI SI FILTRARI ===");
         
+        auditService.logInfo(AuditService.AuditAction.FIND_STUDENT, 
+            "Demonstrating search and filter operations");
+        
         // Cautare student dupa nume
         Student studentCautat = service.cautaStudentDupaNumeComplet("Andreescu Elena");
         if (studentCautat != null) {
             System.out.println(" Student gasit: " + studentCautat);
-            System.out.println(" Media studentului: " + 
-                String.format("%.2f", service.calculeazaMedieStudent(studentCautat)));
+            double media = service.calculeazaMedieStudent(studentCautat);
+            System.out.println(" Media studentului: " + String.format("%.2f", media));
+            
+            auditService.logSuccess(AuditService.AuditAction.CALCULEAZA_MEDIE_STUDENT, 
+                "Student", studentCautat.getId(), 
+                "Media calculated for " + studentCautat.getNumeComplet() + ": " + String.format("%.2f", media));
         }
         
         // Profesori din departament
         System.out.println("\n Profesori din Departamentul de Informatica:");
-        service.getProfesoriDupaDepartament("Departamentul de Informatica")
-                .forEach(p -> System.out.println("   " + p));
+        List<Profesor> profesoriInf = service.getProfesoriDupaDepartament("Departamentul de Informatica");
+        profesoriInf.forEach(p -> System.out.println("   " + p));
+        
+        auditService.logSuccess(AuditService.AuditAction.CAUTARE_PROFESORI_DEPARTAMENT, 
+            "Profesor", null, 
+            "Found " + profesoriInf.size() + " professors in Computer Science department");
         
         // Studenti inscrisi la POO
         System.out.println("\n Studenti inscrisi la POO:");
-        service.getStudentiInscrisaLaMaterie("POO")
-                .forEach(s -> System.out.println("   " + s.getNumeComplet()));
+        List<Student> studentiPOO = service.getStudentiInscrisaLaMaterie("POO");
+        studentiPOO.forEach(s -> System.out.println("   " + s.getNumeComplet()));
+        
+        auditService.logSuccess(AuditService.AuditAction.INSCRIE_STUDENT_MATERIE, 
+            "Student", null, 
+            "Found " + studentiPOO.size() + " students enrolled in POO");
         
         // Studenti bursieri
         System.out.println("\n Studenti bursieri:");
-        service.getStudentiBursieri()
-                .forEach(s -> System.out.println("   " + s.getNumeComplet() + 
-                    " - " + s.getBursa() + " RON"));
+        List<Student> bursieri = service.getStudentiBursieri();
+        bursieri.forEach(s -> System.out.println("   " + s.getNumeComplet() + 
+            " - " + s.getBursa() + " RON"));
+        
+        auditService.logSuccess(AuditService.AuditAction.CAUTARE_STUDENTI_BURSIERI, 
+            "Student", null, 
+            "Found " + bursieri.size() + " scholarship students");
         
         // Materii predate de prof
         Profesor prof1 = service.getProfesori().first(); // Primul profesor sortat
         System.out.println("\n Materii predate de " + prof1.getNumeComplet() + ":");
-        service.getMateriiProfesor(prof1)
-                .forEach(m -> System.out.println("   " + m.getNume()));
+        List<Materie> materiiProf = service.getMateriiProfesor(prof1);
+        materiiProf.forEach(m -> System.out.println("   " + m.getNume()));
+        
+        auditService.logSuccess(AuditService.AuditAction.FIND_MATERIE, 
+            "Materie", null, 
+            "Found " + materiiProf.size() + " subjects taught by " + prof1.getNumeComplet());
         
         // Studenti din anul 1
         System.out.println("\n Studenti din anul 1:");
-        service.getStudentiDupaAn(1)
-                .forEach(s -> System.out.println("   " + s.getNumeComplet() + 
-                    " (" + s.getSpecializare().getNume() + ")"));
+        List<Student> studentiAn1 = service.getStudentiDupaAn(1);
+        studentiAn1.forEach(s -> System.out.println("   " + s.getNumeComplet() + 
+            " (" + s.getSpecializare().getNume() + ")"));
         
         // ===== STATISTICI =====
+        auditService.logInfo(AuditService.AuditAction.CALCULATE_STATISTICS, 
+            "Generating system statistics");
+        
         service.afiseazaStatisticiGenerale();
         
+        auditService.logSuccess(AuditService.AuditAction.CALCULATE_STATISTICS, 
+            "System", null, "General statistics generated successfully");
+        
         // ===== CATALOGUL COMPLET =====
+        auditService.logInfo(AuditService.AuditAction.EXPORT_CATALOG, 
+            "Exporting complete catalog");
+        
         service.afiseazaCatalog();
+        
+        auditService.logSuccess(AuditService.AuditAction.EXPORT_CATALOG, 
+            "System", null, "Complete catalog exported successfully");
         
         // ===== DEMONSTRAREA COLECTIILOR =====
         System.out.println("\n===  DEMONSTRAREA COLECTIILOR UTILIZATE ===");
@@ -256,5 +401,16 @@ public class Main {
             Persoana p = student; // Polimorfism
             System.out.println("   " + p.getClass().getSimpleName() + ": " + p.getNumeComplet());
         });
+        
+        // ===== DEMONSTRAREA AUDIT ENTERPRISE =====
+        System.out.println("\n===  AUDIT & MONITORING ENTERPRISE ===");
+        System.out.println(" AuditService singleton - monitoring complet sistem");
+        System.out.println(" CSV logging thread-safe - pentru compliance si debugging");
+        System.out.println(" Pattern DAO cu audit integrat - transparenta operationala");
+        System.out.println(" Backup automatizat - pentru arhivare si disaster recovery");
+        System.out.println(" Filtrare dupa tipuri actiuni - pentru analiza comportamentala");
+        
+        auditService.logSuccess(AuditService.AuditAction.GENERATE_REPORT, 
+            "System", null, "System functionality demonstration completed successfully");
     }
 }

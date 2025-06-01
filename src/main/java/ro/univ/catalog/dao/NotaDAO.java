@@ -17,7 +17,7 @@ import java.util.List;
  * Pattern Singleton pentru instanta unica
  * 
  * @author Robert Sirbu
- * @version 2.0
+ * @version 2.0 - FIXED
  */
 public class NotaDAO extends GenericDAO<Nota> {
     
@@ -89,13 +89,14 @@ public class NotaDAO extends GenericDAO<Nota> {
     public Nota findById(Long id) {
         String sql = "SELECT n.*, " +
                     "s.nume as stud_nume, s.prenume as stud_prenume, s.cnp as stud_cnp, " +
-                    "s.email as stud_email, s.nr_matricol, s.an_studiu, s.bursa, s.specializare_id, " +
+                    "s.email as stud_email, s.nr_matricol, s.an_studiu, s.bursa, " +
+                    "s.specializare_id, " + // FIXED: Added alias
                     "sp.cod as spec_cod, sp.nume as spec_nume, sp.facultate as spec_facultate, " +
                     "sp.durata, sp.locuri, " +
                     "m.cod as mat_cod, m.nume as mat_nume, m.credite, m.an_studiu as mat_an, " +
-                    "m.tip_evaluare as mat_tip_eval, m.profesor_id, " +
-                    "p.nume as prof_nume, p.prenume as prof_prenume, p.cnp as prof_cnp, " +
-                    "p.email as prof_email, p.grad, p.salariu, p.departament_id, " +
+                    "m.tip_evaluare as mat_tip_eval, " +
+                    "p.id as prof_id, p.nume as prof_nume, p.prenume as prof_prenume, p.cnp as prof_cnp, " +
+                    "p.email as prof_email, p.grad, p.salariu, p.departament_id as prof_dept_id, " +
                     "d.cod as dept_cod, d.nume as dept_nume, d.facultate as dept_facultate, d.sef " +
                     "FROM note n " +
                     "JOIN studenti s ON n.student_id = s.id " +
@@ -129,12 +130,13 @@ public class NotaDAO extends GenericDAO<Nota> {
         String sql = "SELECT n.*, " +
                     "s.nume as stud_nume, s.prenume as stud_prenume, s.cnp as stud_cnp, " +
                     "s.email as stud_email, s.nr_matricol, s.an_studiu, s.bursa, " +
+                    "s.specializare_id, " + // FIXED: Added alias
                     "sp.cod as spec_cod, sp.nume as spec_nume, sp.facultate as spec_facultate, " +
                     "sp.durata, sp.locuri, " +
                     "m.cod as mat_cod, m.nume as mat_nume, m.credite, m.an_studiu as mat_an, " +
                     "m.tip_evaluare as mat_tip_eval, " +
-                    "p.nume as prof_nume, p.prenume as prof_prenume, p.cnp as prof_cnp, " +
-                    "p.email as prof_email, p.grad, p.salariu, " +
+                    "p.id as prof_id, p.nume as prof_nume, p.prenume as prof_prenume, p.cnp as prof_cnp, " +
+                    "p.email as prof_email, p.grad, p.salariu, p.departament_id as prof_dept_id, " +
                     "d.cod as dept_cod, d.nume as dept_nume, d.facultate as dept_facultate, d.sef " +
                     "FROM note n " +
                     "JOIN studenti s ON n.student_id = s.id " +
@@ -241,12 +243,13 @@ public class NotaDAO extends GenericDAO<Nota> {
         String sql = "SELECT n.*, " +
                     "s.nume as stud_nume, s.prenume as stud_prenume, s.cnp as stud_cnp, " +
                     "s.email as stud_email, s.nr_matricol, s.an_studiu, s.bursa, " +
+                    "s.specializare_id, " + // FIXED: Added alias
                     "sp.cod as spec_cod, sp.nume as spec_nume, sp.facultate as spec_facultate, " +
                     "sp.durata, sp.locuri, " +
                     "m.cod as mat_cod, m.nume as mat_nume, m.credite, m.an_studiu as mat_an, " +
                     "m.tip_evaluare as mat_tip_eval, " +
-                    "p.nume as prof_nume, p.prenume as prof_prenume, p.cnp as prof_cnp, " +
-                    "p.email as prof_email, p.grad, p.salariu, " +
+                    "p.id as prof_id, p.nume as prof_nume, p.prenume as prof_prenume, p.cnp as prof_cnp, " +
+                    "p.email as prof_email, p.grad, p.salariu, p.departament_id as prof_dept_id, " +
                     "d.cod as dept_cod, d.nume as dept_nume, d.facultate as dept_facultate, d.sef " +
                     "FROM note n " +
                     "JOIN studenti s ON n.student_id = s.id " +
@@ -284,12 +287,13 @@ public class NotaDAO extends GenericDAO<Nota> {
         String sql = "SELECT n.*, " +
                     "s.nume as stud_nume, s.prenume as stud_prenume, s.cnp as stud_cnp, " +
                     "s.email as stud_email, s.nr_matricol, s.an_studiu, s.bursa, " +
+                    "s.specializare_id, " + // FIXED: Added alias
                     "sp.cod as spec_cod, sp.nume as spec_nume, sp.facultate as spec_facultate, " +
                     "sp.durata, sp.locuri, " +
                     "m.cod as mat_cod, m.nume as mat_nume, m.credite, m.an_studiu as mat_an, " +
                     "m.tip_evaluare as mat_tip_eval, " +
-                    "p.nume as prof_nume, p.prenume as prof_prenume, p.cnp as prof_cnp, " +
-                    "p.email as prof_email, p.grad, p.salariu, " +
+                    "p.id as prof_id, p.nume as prof_nume, p.prenume as prof_prenume, p.cnp as prof_cnp, " +
+                    "p.email as prof_email, p.grad, p.salariu, p.departament_id as prof_dept_id, " +
                     "d.cod as dept_cod, d.nume as dept_nume, d.facultate as dept_facultate, d.sef " +
                     "FROM note n " +
                     "JOIN studenti s ON n.student_id = s.id " +
@@ -327,12 +331,13 @@ public class NotaDAO extends GenericDAO<Nota> {
         String sql = "SELECT n.*, " +
                     "s.nume as stud_nume, s.prenume as stud_prenume, s.cnp as stud_cnp, " +
                     "s.email as stud_email, s.nr_matricol, s.an_studiu, s.bursa, " +
+                    "s.specializare_id, " + // FIXED: Added alias
                     "sp.cod as spec_cod, sp.nume as spec_nume, sp.facultate as spec_facultate, " +
                     "sp.durata, sp.locuri, " +
                     "m.cod as mat_cod, m.nume as mat_nume, m.credite, m.an_studiu as mat_an, " +
                     "m.tip_evaluare as mat_tip_eval, " +
-                    "p.nume as prof_nume, p.prenume as prof_prenume, p.cnp as prof_cnp, " +
-                    "p.email as prof_email, p.grad, p.salariu, " +
+                    "p.id as prof_id, p.nume as prof_nume, p.prenume as prof_prenume, p.cnp as prof_cnp, " +
+                    "p.email as prof_email, p.grad, p.salariu, p.departament_id as prof_dept_id, " +
                     "d.cod as dept_cod, d.nume as dept_nume, d.facultate as dept_facultate, d.sef " +
                     "FROM note n " +
                     "JOIN studenti s ON n.student_id = s.id " +
@@ -412,6 +417,7 @@ public class NotaDAO extends GenericDAO<Nota> {
     
     /**
      * Mapare ResultSet la obiect Nota
+     * FIXED: Corected specializare_id access
      */
     private Nota mapResultSetToNota(ResultSet rs) throws SQLException {
         // Creare specializare
@@ -422,7 +428,7 @@ public class NotaDAO extends GenericDAO<Nota> {
             rs.getInt("durata"),
             rs.getInt("locuri")
         );
-        spec.setId(rs.getLong("specializare_id"));
+        spec.setId(rs.getLong("specializare_id")); // FIXED: Now using correct alias
         
         // Creare student
         Student student = new Student(
@@ -439,17 +445,17 @@ public class NotaDAO extends GenericDAO<Nota> {
         
         // Creare profesor (poate fi null)
         Profesor profesor = null;
-        if (rs.getLong("profesor_id") != 0) {
+        if (rs.getObject("prof_id") != null) { // FIXED: Check for prof_id instead of profesor_id
             Departament dept = new Departament(
                 rs.getString("dept_cod"),
                 rs.getString("dept_nume"),
                 rs.getString("dept_facultate"),
                 rs.getString("sef")
             );
-            dept.setId(rs.getLong("departament_id"));
+            dept.setId(rs.getLong("prof_dept_id")); // FIXED: Use prof_dept_id alias
             
             profesor = new Profesor(
-                rs.getLong("profesor_id"),
+                rs.getLong("prof_id"), // FIXED: Use prof_id alias
                 rs.getString("prof_nume"),
                 rs.getString("prof_prenume"),
                 rs.getString("prof_cnp"),

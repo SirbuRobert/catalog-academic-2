@@ -34,3 +34,28 @@ Desktop.ini
 # Backup files
 *.bak
 *.old
+
+# ===== ADAUGARI PENTRU v2.0 ENTERPRISE =====
+
+# H2 Database files (daca folosesti persistent mode)
+*.db
+*.mv.db
+*.trace.db
+*.lock.db
+data/catalog.*
+
+# Audit files (optional - poti sa le incluzi in repo pentru demo)
+# data/audit/audit.csv
+# data/audit/audit_backup_*.csv
+
+# JUnit test reports
+TEST-*.xml
+
+# Surefire reports
+surefire-reports/
+
+# Application specific
+application-*.properties
+application-*.yml
+!application.properties
+!application.yml
