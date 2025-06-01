@@ -58,7 +58,7 @@ Versiunea 2.0 **Enterprise** a aplicației Java pentru gestionarea unui catalog 
 - Implementare completă JDBC pentru toate operațiile de baze de date
 - Arhitectură enterprise cu pattern DAO (Data Access Object)
 - Conexiuni JDBC optimizate cu connection pooling
-- Schema de baze de date normalizată cu foreign keys și referential integrity
+- **Schema de baze de date** creată programatic în `DatabaseConfig.java` cu normalizare și foreign keys
 
 ### ✅ **Servicii CRUD pentru Toate Entitățile (Cerința Etapa 2)**
 - **Servicii singleton generice** pentru scrierea și citirea din baza de date
@@ -111,6 +111,9 @@ Versiunea 2.0 **Enterprise** a aplicației Java pentru gestionarea unui catalog 
 
 ## 📊 Schema Bazei de Date
 
+### **Crearea Schemei:**
+Schema este **creată automat programatic** în `DatabaseConfig.java` la prima rulare, fără necesitatea de fișiere SQL externe.
+
 ### **Tabele Principale:**
 - **studenti** - Informații despre studenți (cu audit pe CRUD)
 - **profesori** - Cadre didactice și departamente (cu audit pe CRUD)
@@ -146,7 +149,8 @@ cd catalog-academic-v2
 #### **2. Inițializare cu audit:**
 ```bash
 mvn compile
-# Schema SQL și audit system se inițializează automat
+# Schema SQL se creează automat programatic în DatabaseConfig.java
+# Audit system se inițializează automat
 ```
 
 #### **3. Rulare aplicație principală:**
@@ -200,10 +204,8 @@ src/main/java/ro/univ/catalog/
 ├── service/                     # Servicii enterprise
 │   ├── CatalogService.java     # Serviciul principal (refactorizat pentru DB)
 │   └── AuditService.java       # 🆕 Serviciul de audit CSV enterprise
-├── util/                        # Clase utilitare
-│   └── Constants.java          # Constante aplicației
-└── sql/                         # Scripts de bază de date
-    └── schema.sql              # DDL pentru crearea tabelelor
+└── util/                        # Clase utilitare
+    └── Constants.java          # Constante aplicației
 
 src/main/resources/              # Resurse aplicației
 ├── application.properties      # Configurări DB și paths
