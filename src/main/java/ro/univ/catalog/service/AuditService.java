@@ -7,6 +7,7 @@ import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.stream.Stream;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
@@ -19,7 +20,7 @@ import java.util.concurrent.locks.ReentrantLock;
  */
 public class AuditService {
     
-    private static AuditService instance;
+    private static volatile AuditService instance;
     private static final ReentrantLock lock = new ReentrantLock();
     
     // Configurare CSV
@@ -225,8 +226,8 @@ public class AuditService {
      * Returnează numărul total de intrări în audit
      */
     public long getTotalAuditEntries() {
-        try {
-            return Files.lines(auditFilePath).count() - 1; // -1 pentru header
+        try (Stream<String> lines = Files.lines(auditFilePath)) {
+            return lines.count() - 1; // -1 pentru header
         } catch (IOException e) {
             System.err.println("[AUDIT ERROR] Nu pot citi fișierul de audit: " + e.getMessage());
             return 0;
@@ -255,10 +256,17 @@ public class AuditService {
      * Creează un backup al fișierului de audit curent
      */
     public void createBackup() {
+        lock.lock();
         try {
-            String backupName = "audit_backup_" + 
-                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".csv";
+            String baseName = "audit_backup_" + 
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss_SSS"));
+            String backupName = baseName + ".csv";
             Path backupPath = auditDirPath.resolve(backupName);
+            // sufix pentru backup-uri create in aceeasi milisecunda
+            for (int i = 1; Files.exists(backupPath); i++) {
+                backupName = baseName + "_" + i + ".csv";
+                backupPath = auditDirPath.resolve(backupName);
+            }
             
             Files.copy(auditFilePath, backupPath);
             
@@ -267,6 +275,8 @@ public class AuditService {
             
         } catch (IOException e) {
             logError(AuditAction.BACKUP_CREATE, "SYSTEM", "Backup creation failed", e);
+        } finally {
+            lock.unlock();
         }
     }
     
@@ -276,17 +286,23 @@ public class AuditService {
     public void rotateAuditFileIfNeeded() {
         long maxSize = 10 * 1024 * 1024; // 10MB
         
-        if (getAuditFileSize() > maxSize) {
-            createBackup();
-            
-            try {
-                // Resetează fișierul cu doar header-ul
-                Files.write(auditFilePath, (CSV_HEADER + System.lineSeparator()).getBytes());
-                logInfo(AuditAction.DATABASE_RESET, "Audit file rotated due to size limit");
+        // verificarea, backup-ul si golirea sub acelasi lock, ca sa nu se piarda intrari scrise intre ele
+        lock.lock();
+        try {
+            if (getAuditFileSize() > maxSize) {
+                createBackup();
                 
-            } catch (IOException e) {
-                logError(AuditAction.DATABASE_RESET, "SYSTEM", "Audit rotation failed", e);
+                try {
+                    // Resetează fișierul cu doar header-ul
+                    Files.write(auditFilePath, (CSV_HEADER + System.lineSeparator()).getBytes());
+                    logInfo(AuditAction.DATABASE_RESET, "Audit file rotated due to size limit");
+                    
+                } catch (IOException e) {
+                    logError(AuditAction.DATABASE_RESET, "SYSTEM", "Audit rotation failed", e);
+                }
             }
+        } finally {
+            lock.unlock();
         }
     }
     

@@ -1,194 +1,169 @@
 package ro.univ.catalog;
 
-import ro.univ.catalog.dao.StudentDAO;
-import ro.univ.catalog.model.Student;
-import ro.univ.catalog.model.Specializare;
+import org.junit.Before;
+import org.junit.Test;
 import ro.univ.catalog.config.DatabaseConfig;
+import ro.univ.catalog.dao.MaterieDAO;
+import ro.univ.catalog.dao.NotaDAO;
+import ro.univ.catalog.dao.SpecializareDAO;
+import ro.univ.catalog.dao.StudentDAO;
+import ro.univ.catalog.model.Materie;
+import ro.univ.catalog.model.Nota;
+import ro.univ.catalog.model.Specializare;
+import ro.univ.catalog.model.Student;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Test pentru StudentDAO
- */
+import static org.junit.Assert.*;
+
 public class TestStudentDAO {
     
-    public static void main(String[] args) {
-        System.out.println("=== TEST STUDENT DAO ===");
-        System.out.println("========================\n");
+    private StudentDAO studentDAO;
+    private Specializare informatica;
+    private Student popescu;
+    private Student ionescu;
+    
+    @Before
+    public void setUp() {
+        DatabaseConfig.getInstance().resetDatabase();
+        studentDAO = StudentDAO.getInstance();
         
-        try {
-            // Initializare
-            DatabaseConfig dbConfig = DatabaseConfig.getInstance();
-            Connection conn = dbConfig.getConnection();
-            StudentDAO studentDAO = StudentDAO.getInstance();
-            
-            // Reset DB pentru test curat
-            dbConfig.resetDatabase();
-            
-            // 1. Test creare specializare (trebuie sa existe pentru student)
-            System.out.println("1. Creez specializare de test...");
-            Long specId = createTestSpecializare(conn);
-            System.out.println("[OK] Specializare creata cu ID: " + specId);
-            
-            // 2. Test singleton
-            System.out.println("\n2. Test singleton pattern...");
-            StudentDAO dao1 = StudentDAO.getInstance();
-            StudentDAO dao2 = StudentDAO.getInstance();
-            if (dao1 == dao2) {
-                System.out.println("[OK] Singleton pattern functioneaza!");
-            } else {
-                System.out.println("[ERROR] Problema cu singleton!");
-                return;
-            }
-            
-            // 3. Test count initial (trebuie sa fie 0)
-            System.out.println("\n3. Test count initial...");
-            long count = studentDAO.count();
-            System.out.println("[INFO] Numar studenti initial: " + count);
-            
-            // 4. Test creare student
-            System.out.println("\n4. Test creare student...");
-            Specializare spec = new Specializare("INF", "Informatica", "FMI", 3, 120);
-            spec.setId(specId);
-            
-            Student student = new Student("Popescu", "Ion", "1234567890123", 
-                                        "ion.popescu@student.univ.ro", "2024001", 2, spec);
-            student.setBursa(850.0);
-            
-            Long studentId = studentDAO.create(student);
-            if (studentId != null) {
-                System.out.println("[OK] Student creat cu ID: " + studentId);
-                System.out.println("[INFO] Student: " + student);
-            } else {
-                System.out.println("[ERROR] Eroare la crearea studentului!");
-                return;
-            }
-            
-            // 5. Test gasire dupa ID
-            System.out.println("\n5. Test gasire dupa ID...");
-            Student gasit = studentDAO.findById(studentId);
-            if (gasit != null) {
-                System.out.println("[OK] Student gasit: " + gasit.getNumeComplet());
-                System.out.println("[INFO] Detalii: " + gasit);
-            } else {
-                System.out.println("[ERROR] Nu s-a gasit studentul cu ID: " + studentId);
-            }
-            
-            // 6. Test gasire dupa matricol
-            System.out.println("\n6. Test gasire dupa matricol...");
-            Student gasitMatricol = studentDAO.findByNrMatricol("2024001");
-            if (gasitMatricol != null) {
-                System.out.println("[OK] Student gasit dupa matricol: " + gasitMatricol.getNumeComplet());
-            } else {
-                System.out.println("[ERROR] Nu s-a gasit studentul cu matricol 2024001");
-            }
-            
-            // 7. Test creare student 2
-            System.out.println("\n7. Creez al doilea student...");
-            Student student2 = new Student("Ionescu", "Maria", "2345678901234", 
-                                         "maria.ionescu@student.univ.ro", "2024002", 1, spec);
-            
-            Long student2Id = studentDAO.create(student2);
-            if (student2Id != null) {
-                System.out.println("[OK] Al doilea student creat cu ID: " + student2Id);
-            }
-            
-            // 8. Test findAll
-            System.out.println("\n8. Test gasire toti studentii...");
-            List<Student> studenti = studentDAO.findAll();
-            System.out.println("[INFO] Numar studenti gasiti: " + studenti.size());
-            for (Student s : studenti) {
-                System.out.println("  - " + s.getNumeComplet() + " (ID: " + s.getId() + ")");
-            }
-            
-            // 9. Test update
-            System.out.println("\n9. Test actualizare student...");
-            gasit.setBursa(1200.0);
-            gasit.setAnStudiu(3);
-            boolean updated = studentDAO.update(gasit);
-            if (updated) {
-                System.out.println("[OK] Student actualizat cu succes!");
-                
-                // Verifica actualizarea
-                Student verificare = studentDAO.findById(studentId);
-                System.out.println("[INFO] Bursa noua: " + verificare.getBursa());
-                System.out.println("[INFO] An nou: " + verificare.getAnStudiu());
-            }
-            
-            // 10. Test cautare dupa an
-            System.out.println("\n10. Test cautare dupa an de studiu...");
-            List<Student> studentiAn1 = studentDAO.findByAnStudiu(1);
-            System.out.println("[INFO] Studenti din anul 1: " + studentiAn1.size());
-            for (Student s : studentiAn1) {
-                System.out.println("  - " + s.getNumeComplet());
-            }
-            
-            // 11. Test cautare bursieri
-            System.out.println("\n11. Test cautare studenti bursieri...");
-            List<Student> bursieri = studentDAO.findBursieri();
-            System.out.println("[INFO] Studenti bursieri: " + bursieri.size());
-            for (Student s : bursieri) {
-                System.out.println("  - " + s.getNumeComplet() + " (Bursa: " + s.getBursa() + ")");
-            }
-            
-            // 12. Test cautare dupa nume
-            System.out.println("\n12. Test cautare dupa nume...");
-            List<Student> gasitiNume = studentDAO.findByNume("pop");
-            System.out.println("[INFO] Studenti cu 'pop' in nume: " + gasitiNume.size());
-            for (Student s : gasitiNume) {
-                System.out.println("  - " + s.getNumeComplet());
-            }
-            
-            // 13. Test count final
-            System.out.println("\n13. Test count final...");
-            long countFinal = studentDAO.count();
-            System.out.println("[INFO] Numar studenti final: " + countFinal);
-            
-            // 14. Test delete
-            System.out.println("\n14. Test stergere student...");
-            boolean deleted = studentDAO.delete(student2Id);
-            if (deleted) {
-                System.out.println("[OK] Student sters cu succes!");
-                System.out.println("[INFO] Numar studenti dupa stergere: " + studentDAO.count());
-            }
-            
-            // 15. Informatii finale
-            System.out.println("\n15. Informatii finale despre tabela:");
-            studentDAO.printTableInfo();
-            
-            System.out.println("\n=== TOATE TESTELE STUDENT DAO AU TRECUT! ===");
-            
-        } catch (Exception e) {
-            System.err.println("[ERROR] Eroare in test: " + e.getMessage());
-            e.printStackTrace();
-        }
+        informatica = new Specializare("INF", "Informatica", "FMI", 3, 120);
+        SpecializareDAO.getInstance().create(informatica);
+        
+        popescu = new Student("Popescu", "Ion", "1234567890123", 
+            "ion.popescu@student.univ.ro", "2024001", 2, informatica);
+        popescu.setBursa(850.0);
+        ionescu = new Student("Ionescu", "Maria", "2345678901234", 
+            "maria.ionescu@student.univ.ro", "2024002", 1, informatica);
     }
     
-    /**
-     * Metoda helper pentru crearea unei specializari de test
-     */
-    private static Long createTestSpecializare(Connection conn) throws Exception {
-        String sql = "INSERT INTO specializari (cod, nume, facultate, durata, locuri) VALUES (?, ?, ?, ?, ?)";
+    @Test
+    public void getInstanceReturneazaSingleton() {
+        // When
+        StudentDAO alt = StudentDAO.getInstance();
         
-        try (PreparedStatement pstmt = conn.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)) {
-            pstmt.setString(1, "INF");
-            pstmt.setString(2, "Informatica");
-            pstmt.setString(3, "FMI");
-            pstmt.setInt(4, 3);
-            pstmt.setInt(5, 120);
-            
-            pstmt.executeUpdate();
-            
-            try (ResultSet rs = pstmt.getGeneratedKeys()) {
-                if (rs.next()) {
-                    return rs.getLong(1);
-                }
-            }
-        }
+        // Then
+        assertSame(studentDAO, alt);
+    }
+    
+    @Test
+    public void createSalveazaStudentulSiIlGasesteDupaId() {
+        // Given
+        assertEquals(0, studentDAO.count());
         
-        throw new Exception("Nu s-a putut crea specializarea de test");
+        // When
+        Long id = studentDAO.create(popescu);
+        
+        // Then
+        assertNotNull(id);
+        assertEquals(id, popescu.getId());
+        Student gasit = studentDAO.findById(id);
+        assertNotNull(gasit);
+        assertEquals("Popescu Ion", gasit.getNumeComplet());
+        assertEquals("2024001", gasit.getNrMatricol());
+        assertEquals(850.0, gasit.getBursa(), 0.001);
+        assertEquals("Informatica", gasit.getSpecializare().getNume());
+        assertEquals(1, studentDAO.count());
+    }
+    
+    @Test
+    public void createCuSpecializareNesalvataNuAruncaExceptie() {
+        // Given
+        Specializare nesalvata = new Specializare("MAT", "Matematica", "FMI", 3, 80);
+        Student student = new Student("Vasilescu", "Mihai", "8901234567890", 
+            "mihai.vasilescu@student.univ.ro", "2024003", 1, nesalvata);
+        
+        // When
+        Long id = studentDAO.create(student);
+        
+        // Then
+        assertNull(id);
+        assertEquals(0, studentDAO.count());
+    }
+    
+    @Test
+    public void findByNrMatricolGasesteStudentul() {
+        // Given
+        studentDAO.create(popescu);
+        
+        // When
+        Student gasit = studentDAO.findByNrMatricol("2024001");
+        
+        // Then
+        assertNotNull(gasit);
+        assertEquals(popescu.getCNP(), gasit.getCNP());
+    }
+    
+    @Test
+    public void cautarileFiltreazaDupaAnBursaSiNume() {
+        // Given
+        studentDAO.create(popescu);
+        studentDAO.create(ionescu);
+        
+        // When
+        List<Student> an1 = studentDAO.findByAnStudiu(1);
+        List<Student> bursieri = studentDAO.findBursieri();
+        List<Student> pop = studentDAO.findByNume("pop");
+        
+        // Then
+        assertEquals(1, an1.size());
+        assertEquals("2024002", an1.get(0).getNrMatricol());
+        assertEquals(1, bursieri.size());
+        assertEquals("2024001", bursieri.get(0).getNrMatricol());
+        assertEquals(1, pop.size());
+        assertEquals(2, studentDAO.findAll().size());
+    }
+    
+    @Test
+    public void updateModificaBursaSiAnul() {
+        // Given
+        Long id = studentDAO.create(popescu);
+        Student gasit = studentDAO.findById(id);
+        gasit.setBursa(1200.0);
+        gasit.setAnStudiu(3);
+        
+        // When
+        boolean actualizat = studentDAO.update(gasit);
+        
+        // Then
+        assertTrue(actualizat);
+        Student verificare = studentDAO.findById(id);
+        assertEquals(1200.0, verificare.getBursa(), 0.001);
+        assertEquals(3, verificare.getAnStudiu());
+    }
+    
+    @Test
+    public void deleteStergeStudentul() {
+        // Given
+        studentDAO.create(popescu);
+        Long id = studentDAO.create(ionescu);
+        
+        // When
+        boolean sters = studentDAO.delete(id);
+        
+        // Then
+        assertTrue(sters);
+        assertEquals(1, studentDAO.count());
+        assertNull(studentDAO.findById(id));
+    }
+    
+    @Test
+    public void deleteStergeSiNoteleStudentului() {
+        // Given
+        Long id = studentDAO.create(popescu);
+        Materie poo = new Materie("POO", "Programare Orientata pe Obiecte", 6, 2, "Examen");
+        MaterieDAO.getInstance().create(poo);
+        NotaDAO notaDAO = NotaDAO.getInstance();
+        notaDAO.create(new Nota(popescu, poo, 9.5, LocalDate.of(2024, 1, 15), "Examen"));
+        
+        // When
+        boolean sters = studentDAO.delete(id);
+        
+        // Then
+        assertTrue(sters);
+        assertEquals(0, studentDAO.count());
+        assertEquals(0, notaDAO.count());
     }
 }

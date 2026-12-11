@@ -129,7 +129,7 @@ public class DepartamentDAO extends GenericDAO<Departament> {
             pstmt.setString(2, departament.getNume());
             pstmt.setString(3, departament.getFacultate());
             pstmt.setString(4, departament.getSef());
-            pstmt.setLong(5, departament.getId());
+            pstmt.setObject(5, departament.getId(), Types.BIGINT);
             
             int affectedRows = pstmt.executeUpdate();
             

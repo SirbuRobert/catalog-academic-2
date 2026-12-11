@@ -1,61 +1,70 @@
 package ro.univ.catalog;
 
+import org.junit.Before;
+import org.junit.Test;
 import ro.univ.catalog.config.DatabaseConfig;
+import ro.univ.catalog.dao.StudentDAO;
+
 import java.sql.Connection;
 
-/**
- * Test pentru configuratia bazei de date H2
- * Ruleaza acest test pentru a verifica ca totul functioneaza
- */
+import static org.junit.Assert.*;
+
 public class TestDatabase {
     
-    public static void main(String[] args) {
-        System.out.println("=== TEST CONFIGURATIE H2 DATABASE ===");
-        System.out.println("=====================================\n");
+    private DatabaseConfig dbConfig;
+    
+    @Before
+    public void setUp() {
+        dbConfig = DatabaseConfig.getInstance();
+        dbConfig.resetDatabase();
+    }
+    
+    @Test
+    public void getInstanceReturneazaAceeasiInstanta() {
+        // Given
+        DatabaseConfig config1 = DatabaseConfig.getInstance();
         
-        try {
-            // Test singleton
-            System.out.println("1. Testez pattern Singleton...");
-            DatabaseConfig config1 = DatabaseConfig.getInstance();
-            DatabaseConfig config2 = DatabaseConfig.getInstance();
-            
-            if (config1 == config2) {
-                System.out.println("[OK] Singleton pattern functioneaza corect!");
-            } else {
-                System.out.println("[ERROR] Problema cu Singleton pattern!");
-                return;
-            }
-            
-            // Test conexiune
-            System.out.println("\n2. Testez conexiunea la H2...");
-            Connection conn = config1.getConnection();
-            
-            if (conn != null && !conn.isClosed()) {
-                System.out.println("[OK] Conexiune H2 stabilita cu succes!");
-            } else {
-                System.out.println("[ERROR] Problema cu conexiunea H2!");
-                return;
-            }
-            
-            // Afiseaza info despre DB
-            System.out.println("\n3. Informatii baza de date:");
-            config1.printDatabaseInfo();
-            
-            // Test reset (optional)
-            System.out.println("\n4. Testez functia de reset...");
-            config1.resetDatabase();
-            System.out.println("[OK] Reset functioneaza!");
-            
-            // Info finala
-            System.out.println("\n5. Status final:");
-            config1.printDatabaseInfo();
-            
-            System.out.println("\n=== TOATE TESTELE AU TRECUT CU SUCCES! ===");
-            System.out.println("Configuratia H2 este pregatita pentru utilizare.\n");
-            
-        } catch (Exception e) {
-            System.err.println("[ERROR] EROARE IN TEST: " + e.getMessage());
-            e.printStackTrace();
+        // When
+        DatabaseConfig config2 = DatabaseConfig.getInstance();
+        
+        // Then
+        assertSame(config1, config2);
+    }
+    
+    @Test
+    public void getConnectionReturneazaConexiuneDeschisa() throws Exception {
+        // When
+        try (Connection conn = dbConfig.getConnection()) {
+            // Then
+            assertNotNull(conn);
+            assertFalse(conn.isClosed());
         }
+    }
+    
+    @Test
+    public void inchidereaUneiConexiuniNuLeAfecteazaPeCelelalte() throws Exception {
+        // Given
+        try (Connection conn1 = dbConfig.getConnection()) {
+            Connection conn2 = dbConfig.getConnection();
+            
+            // When
+            conn2.close();
+            
+            // Then
+            assertNotSame(conn1, conn2);
+            assertFalse(conn1.isClosed());
+        }
+    }
+    
+    @Test
+    public void resetDatabaseGolesteTabelele() {
+        // Given
+        StudentDAO studentDAO = StudentDAO.getInstance();
+        
+        // When
+        dbConfig.resetDatabase();
+        
+        // Then
+        assertEquals(0, studentDAO.count());
     }
 }

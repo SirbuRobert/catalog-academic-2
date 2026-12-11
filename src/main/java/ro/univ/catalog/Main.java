@@ -27,8 +27,8 @@ public class Main {
             auditService.logInfo(AuditService.AuditAction.DATABASE_INIT, 
                 "System startup initiated - Catalog Academic v2.0");
             
-            // Initializare serviciu
-            CatalogService catalogService = new CatalogService();
+            // Initializare serviciu cu persistenta in H2 prin DAO-uri
+            CatalogService catalogService = new CatalogService(true);
             
             // Demonstrarea functionalitatilor cu audit complet
             System.out.println(" Initializare sistem cu audit logging...\n");
@@ -38,6 +38,7 @@ public class Main {
                 "Starting data import process");
             
             crearePersistentaDate(catalogService);
+            afiseazaDatePersistate();
             
             auditService.logSuccess(AuditService.AuditAction.IMPORT_DATA, 
                 "System", null, "Initial data import completed successfully");
@@ -271,6 +272,16 @@ public class Main {
             "Nota", null, "13 grades created for all students");
         
         System.out.println("\n Datele au fost incarcate cu succes!\n");
+    }
+    
+    private static void afiseazaDatePersistate() {
+        System.out.println("\n===  DATE PERSISTATE IN H2 ===");
+        SpecializareDAO.getInstance().printTableInfo();
+        DepartamentDAO.getInstance().printTableInfo();
+        ProfesorDAO.getInstance().printTableInfo();
+        MaterieDAO.getInstance().printTableInfo();
+        StudentDAO.getInstance().printTableInfo();
+        NotaDAO.getInstance().printTableInfo();
     }
     
     private static void demonstreazaFunctionalitati(CatalogService service) {
