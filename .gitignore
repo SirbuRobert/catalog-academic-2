@@ -44,9 +44,9 @@ Desktop.ini
 *.lock.db
 data/catalog.*
 
-# Audit files (optional - poti sa le incluzi in repo pentru demo)
-# data/audit/audit.csv
-# data/audit/audit_backup_*.csv
+# Audit files (generate la rulare)
+data/audit/audit.csv
+data/audit/audit_backup_*.csv
 
 # JUnit test reports
 TEST-*.xml

@@ -54,7 +54,7 @@ public class ProfesorDAO extends GenericDAO<Profesor> {
             pstmt.setString(2, profesor.getPrenume());
             pstmt.setString(3, profesor.getCNP());
             pstmt.setString(4, profesor.getEmail());
-            pstmt.setLong(5, profesor.getDepartament().getId());
+            pstmt.setObject(5, profesor.getDepartament().getId(), Types.BIGINT);
             pstmt.setString(6, profesor.getGrad());
             pstmt.setDouble(7, profesor.getSalariu());
             
@@ -141,10 +141,10 @@ public class ProfesorDAO extends GenericDAO<Profesor> {
             pstmt.setString(2, profesor.getPrenume());
             pstmt.setString(3, profesor.getCNP());
             pstmt.setString(4, profesor.getEmail());
-            pstmt.setLong(5, profesor.getDepartament().getId());
+            pstmt.setObject(5, profesor.getDepartament().getId(), Types.BIGINT);
             pstmt.setString(6, profesor.getGrad());
             pstmt.setDouble(7, profesor.getSalariu());
-            pstmt.setLong(8, profesor.getId());
+            pstmt.setObject(8, profesor.getId(), Types.BIGINT);
             
             int affectedRows = pstmt.executeUpdate();
             

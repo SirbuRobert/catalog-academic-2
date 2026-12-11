@@ -55,8 +55,8 @@ public class NotaDAO extends GenericDAO<Nota> {
         try (Connection conn = getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             
-            pstmt.setLong(1, nota.getStudent().getId());
-            pstmt.setLong(2, nota.getMaterie().getId());
+            pstmt.setObject(1, nota.getStudent().getId(), Types.BIGINT);
+            pstmt.setObject(2, nota.getMaterie().getId(), Types.BIGINT);
             pstmt.setDouble(3, nota.getValoare());
             pstmt.setDate(4, Date.valueOf(nota.getDataExamen()));
             pstmt.setString(5, nota.getTipEvaluare());
@@ -169,13 +169,13 @@ public class NotaDAO extends GenericDAO<Nota> {
         try (Connection conn = getConnection();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
-            pstmt.setLong(1, nota.getStudent().getId());
-            pstmt.setLong(2, nota.getMaterie().getId());
+            pstmt.setObject(1, nota.getStudent().getId(), Types.BIGINT);
+            pstmt.setObject(2, nota.getMaterie().getId(), Types.BIGINT);
             pstmt.setDouble(3, nota.getValoare());
             pstmt.setDate(4, Date.valueOf(nota.getDataExamen()));
             pstmt.setString(5, nota.getTipEvaluare());
             pstmt.setString(6, nota.getObservatii());
-            pstmt.setLong(7, nota.getId());
+            pstmt.setObject(7, nota.getId(), Types.BIGINT);
             
             int affectedRows = pstmt.executeUpdate();
             

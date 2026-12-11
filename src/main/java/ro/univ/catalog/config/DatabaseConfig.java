@@ -23,8 +23,6 @@ public class DatabaseConfig {
     private static final String DB_PASSWORD = "";
     private static final String DB_DRIVER = "org.h2.Driver";
     
-    // Connection pool simple
-    private Connection connection;
     private boolean isInitialized = false;
     
     /**
@@ -52,27 +50,25 @@ public class DatabaseConfig {
     }
     
     /**
-     * Obtine conexiunea la baza de date
-     * Creeaza conexiune noua daca nu exista sau e inchisa
+     * Deschide o conexiune noua la fiecare apel; apelantul o inchide (try-with-resources).
+     * Baza in memorie ramane disponibila datorita DB_CLOSE_DELAY=-1.
      */
-    public synchronized Connection getConnection() throws SQLException {
-        if (connection == null || connection.isClosed()) {
-            connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-            System.out.println("[INFO] Conexiune noua la H2 Database");
-            
-            // Initializeaza schema daca e prima conexiune
+    public Connection getConnection() throws SQLException {
+        Connection conn = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+        synchronized (this) {
+            // Initializeaza schema la prima conexiune
             if (!isInitialized) {
-                initializeDatabase();
+                initializeDatabase(conn);
                 isInitialized = true;
             }
         }
-        return connection;
+        return conn;
     }
     
     /**
      * Initializeaza schema bazei de date
      */
-    private void initializeDatabase() {
+    private void initializeDatabase(Connection connection) {
         System.out.println("[INFO] Initializare schema bazei de date...");
         
         try (Statement stmt = connection.createStatement()) {
@@ -185,27 +181,14 @@ public class DatabaseConfig {
     }
     
     /**
-     * Inchide conexiunea la baza de date
-     */
-    public synchronized void closeConnection() {
-        try {
-            if (connection != null && !connection.isClosed()) {
-                connection.close();
-                System.out.println("[INFO] Conexiune H2 inchisa");
-            }
-        } catch (SQLException e) {
-            System.err.println("[WARNING] Eroare la inchiderea conexiunii: " + e.getMessage());
-        }
-    }
-    
-    /**
      * Reseteaza baza de date (sterge toate datele)
      * Util pentru testing
      */
     public synchronized void resetDatabase() {
         System.out.println("[INFO] Resetare baza de date...");
         
-        try (Statement stmt = connection.createStatement()) {
+        try (Connection connection = getConnection();
+             Statement stmt = connection.createStatement()) {
             // Dezactiveaza foreign key checks temporar
             stmt.executeUpdate("SET REFERENTIAL_INTEGRITY FALSE");
             
@@ -240,7 +223,8 @@ public class DatabaseConfig {
      * Afiseaza informatii despre baza de date
      */
     public void printDatabaseInfo() {
-        try (Statement stmt = connection.createStatement()) {
+        try (Connection connection = getConnection();
+             Statement stmt = connection.createStatement()) {
             System.out.println("\n=== INFORMATII BAZA DE DATE H2 ===");
             System.out.println("URL: " + DB_URL);
             System.out.println("User: " + DB_USER);

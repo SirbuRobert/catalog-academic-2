@@ -62,7 +62,7 @@ public class StudentDAO extends GenericDAO<Student> {
             pstmt.setString(4, student.getEmail());
             pstmt.setString(5, student.getNrMatricol());
             pstmt.setInt(6, student.getAnStudiu());
-            pstmt.setLong(7, student.getSpecializare().getId());
+            pstmt.setObject(7, student.getSpecializare().getId(), Types.BIGINT);
             pstmt.setDouble(8, student.getBursa());
             
             int affectedRows = pstmt.executeUpdate();
@@ -194,9 +194,9 @@ public class StudentDAO extends GenericDAO<Student> {
             pstmt.setString(4, student.getEmail());
             pstmt.setString(5, student.getNrMatricol());
             pstmt.setInt(6, student.getAnStudiu());
-            pstmt.setLong(7, student.getSpecializare().getId());
+            pstmt.setObject(7, student.getSpecializare().getId(), Types.BIGINT);
             pstmt.setDouble(8, student.getBursa());
-            pstmt.setLong(9, student.getId());
+            pstmt.setObject(9, student.getId(), Types.BIGINT);
             
             int affectedRows = pstmt.executeUpdate();
             
@@ -232,14 +232,26 @@ public class StudentDAO extends GenericDAO<Student> {
         auditService.logInfo(AuditService.AuditAction.DELETE_STUDENT, 
             "Attempting to delete student with ID: " + id);
         
+        String sqlNote = "DELETE FROM note WHERE student_id = ?";
         String sql = "DELETE FROM studenti WHERE id = ?";
         
         try (Connection conn = getConnection();
+             PreparedStatement pstmtNote = conn.prepareStatement(sqlNote);
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
             
-            pstmt.setLong(1, id);
-            
-            int affectedRows = pstmt.executeUpdate();
+            // notele se sterg inainte (FK note.student_id), in aceeasi tranzactie
+            int affectedRows;
+            conn.setAutoCommit(false);
+            try {
+                pstmtNote.setObject(1, id, Types.BIGINT);
+                pstmtNote.executeUpdate();
+                pstmt.setObject(1, id, Types.BIGINT);
+                affectedRows = pstmt.executeUpdate();
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
             
             if (affectedRows > 0) {
                 // AUDIT SUCCESS

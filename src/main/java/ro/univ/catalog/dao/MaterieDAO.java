@@ -58,7 +58,7 @@ public class MaterieDAO extends GenericDAO<Materie> {
             
             // Profesor poate fi null
             if (materie.getProfesor() != null) {
-                pstmt.setLong(5, materie.getProfesor().getId());
+                pstmt.setObject(5, materie.getProfesor().getId(), Types.BIGINT);
             } else {
                 pstmt.setNull(5, Types.BIGINT);
             }
@@ -159,13 +159,13 @@ public class MaterieDAO extends GenericDAO<Materie> {
             
             // Profesor poate fi null
             if (materie.getProfesor() != null) {
-                pstmt.setLong(5, materie.getProfesor().getId());
+                pstmt.setObject(5, materie.getProfesor().getId(), Types.BIGINT);
             } else {
                 pstmt.setNull(5, Types.BIGINT);
             }
             
             pstmt.setString(6, materie.getTipEvaluare());
-            pstmt.setLong(7, materie.getId());
+            pstmt.setObject(7, materie.getId(), Types.BIGINT);
             
             int affectedRows = pstmt.executeUpdate();
             

@@ -159,19 +159,13 @@ mvn exec:java
 # Rulează Main.java cu audit integrat
 ```
 
-#### **4. Rulare demo audit:**
+#### **4. Rulare teste (JUnit):**
 ```bash
-mvn exec:java -Dexec.mainClass="ro.univ.catalog.AuditDemo"
-# Demonstrează funcționalitățile de audit
+mvn test
+# Rulează testele JUnit pentru DAO-uri, configurația H2 și audit
 ```
 
-#### **5. Testare completă:**
-```bash
-mvn exec:java -Dexec.mainClass="ro.univ.catalog.TestAllDAO"
-# Testează toate DAO-urile cu audit
-```
-
-#### **6. Creează JAR executabil:**
+#### **5. Creează JAR executabil:**
 ```bash
 mvn package
 java -jar target/catalog-academic-v2-2.0.0.jar
@@ -217,7 +211,7 @@ src/main/resources/              # Resurse aplicației
 src/test/java/                   # Teste și demo-uri
 ├── TestAllDAO.java             # Test complet pentru toate DAO-urile
 ├── TestDatabase.java           # Test configurație H2
-├── AuditDemo.java              # Demo audit service
+├── TestAuditService.java       # Teste audit service
 └── TestStudentDAO.java         # Test specific StudentDAO
 ```
 
@@ -320,14 +314,8 @@ mvn compile
 # Rulare aplicație principală cu audit
 mvn exec:java
 
-# Demo dedicat audit service
-mvn exec:java -Dexec.mainClass="ro.univ.catalog.AuditDemo"
-
-# Testare completă cu audit
-mvn exec:java -Dexec.mainClass="ro.univ.catalog.TestAllDAO"
-
-# Testare configurație DB
-mvn exec:java -Dexec.mainClass="ro.univ.catalog.TestDatabase"
+# Teste JUnit (DAO-uri, configurație DB, audit)
+mvn test
 
 # Creare JAR enterprise cu toate dependencies
 mvn package

@@ -133,7 +133,7 @@ public class SpecializareDAO extends GenericDAO<Specializare> {
             pstmt.setString(3, specializare.getFacultate());
             pstmt.setInt(4, specializare.getDurata());
             pstmt.setInt(5, specializare.getLocuri());
-            pstmt.setLong(6, specializare.getId());
+            pstmt.setObject(6, specializare.getId(), Types.BIGINT);
             
             int affectedRows = pstmt.executeUpdate();
             
