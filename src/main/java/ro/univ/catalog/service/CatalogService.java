@@ -4,6 +4,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.time.LocalDate;
 import ro.univ.catalog.model.*;
+import ro.univ.catalog.dao.*;
 
 /**
  * Serviciul principal pentru gestionarea catalogului academic
@@ -18,13 +19,38 @@ public class CatalogService {
     private List<Specializare> specializari;
     private List<Departament> departamente;
     
+    // DAO-uri pentru persistenta in H2 (null cand serviciul lucreaza doar in memorie)
+    private final boolean persistent;
+    private SpecializareDAO specializareDAO;
+    private DepartamentDAO departamentDAO;
+    private ProfesorDAO profesorDAO;
+    private MaterieDAO materieDAO;
+    private StudentDAO studentDAO;
+    private NotaDAO notaDAO;
+    
     public CatalogService() {
+        this(false);
+    }
+    
+    /**
+     * @param persistent daca e true, fiecare entitate adaugata e salvata si in baza de date prin DAO-uri
+     */
+    public CatalogService(boolean persistent) {
         this.studenti = new ArrayList<>();
         this.profesori = new TreeSet<>();
         this.materii = new HashMap<>();
         this.catalog = new TreeMap<>();
         this.specializari = new ArrayList<>();
         this.departamente = new ArrayList<>();
+        this.persistent = persistent;
+        if (persistent) {
+            this.specializareDAO = SpecializareDAO.getInstance();
+            this.departamentDAO = DepartamentDAO.getInstance();
+            this.profesorDAO = ProfesorDAO.getInstance();
+            this.materieDAO = MaterieDAO.getInstance();
+            this.studentDAO = StudentDAO.getInstance();
+            this.notaDAO = NotaDAO.getInstance();
+        }
     }
     
     // ===== OPERATII PENTRU STUDENTI =====
@@ -32,6 +58,9 @@ public class CatalogService {
         if (student != null && !studenti.contains(student)) {
             studenti.add(student);
             catalog.put(student, new ArrayList<>());
+            if (persistent && student.getId() == null) {
+                studentDAO.create(student);
+            }
             System.out.println(" Student adaugat: " + student);
         } else {
             System.out.println(" Studentul exista deja sau este null!");
@@ -77,7 +106,9 @@ public class CatalogService {
     // ===== OPERATII PENTRU PROFESORI =====
     public void adaugaProfesor(Profesor profesor) {
         if (profesor != null) {
-            profesori.add(profesor);
+            if (profesori.add(profesor) && persistent && profesor.getId() == null) {
+                profesorDAO.create(profesor);
+            }
             System.out.println(" Profesor adaugat: " + profesor);
         }
     }
@@ -98,6 +129,9 @@ public class CatalogService {
     public void adaugaMaterie(Materie materie) {
         if (materie != null && !materii.containsKey(materie.getCod())) {
             materii.put(materie.getCod(), materie);
+            if (persistent && materie.getId() == null) {
+                materieDAO.create(materie);
+            }
             System.out.println(" Materie adaugata: " + materie);
         } else {
             System.out.println(" Materia exista deja sau este null!");
@@ -108,6 +142,9 @@ public class CatalogService {
         Materie materie = materii.get(codMaterie);
         if (materie != null && profesor != null) {
             materie.setProfesor(profesor);
+            if (persistent && materie.getId() != null) {
+                materieDAO.update(materie);
+            }
             System.out.println(" Profesor " + profesor.getNumeComplet() + 
                              " asignat la materia " + materie.getNume());
         } else {
@@ -137,6 +174,7 @@ public class CatalogService {
             try {
                 Nota nota = new Nota(student, materie, valoare, tipEvaluare);
                 catalog.get(student).add(nota);
+                persistaNota(nota);
                 System.out.println(" Nota adaugata: " + nota);
             } catch (IllegalArgumentException e) {
                 System.out.println(" " + e.getMessage());
@@ -155,12 +193,19 @@ public class CatalogService {
             try {
                 Nota nota = new Nota(student, materie, valoare, dataExamen, tipEvaluare);
                 catalog.get(student).add(nota);
+                persistaNota(nota);
                 System.out.println(" Nota adaugata: " + nota);
             } catch (IllegalArgumentException e) {
                 System.out.println(" " + e.getMessage());
             }
         } else {
             System.out.println(" Studentul sau materia nu exista!");
+        }
+    }
+    
+    private void persistaNota(Nota nota) {
+        if (persistent && nota.getId() == null) {
+            notaDAO.create(nota);
         }
     }
     
@@ -209,6 +254,9 @@ public class CatalogService {
     public void adaugaSpecializare(Specializare specializare) {
         if (specializare != null && !specializari.contains(specializare)) {
             specializari.add(specializare);
+            if (persistent && specializare.getId() == null) {
+                specializareDAO.create(specializare);
+            }
             System.out.println(" Specializare adaugata: " + specializare);
         }
     }
@@ -216,6 +264,9 @@ public class CatalogService {
     public void adaugaDepartament(Departament departament) {
         if (departament != null && !departamente.contains(departament)) {
             departamente.add(departament);
+            if (persistent && departament.getId() == null) {
+                departamentDAO.create(departament);
+            }
             System.out.println(" Departament adaugat: " + departament);
         }
     }
