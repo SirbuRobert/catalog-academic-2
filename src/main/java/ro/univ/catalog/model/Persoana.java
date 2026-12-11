@@ -59,7 +59,9 @@ public abstract class Persoana implements Comparable<Persoana> {
     
     @Override
     public int compareTo(Persoana o) {
-        return this.getNumeComplet().compareTo(o.getNumeComplet());
+        int cmp = this.getNumeComplet().compareTo(o.getNumeComplet());
+        // la nume egale departajam dupa CNP, ca sa fie consistent cu equals
+        return cmp != 0 ? cmp : this.CNP.compareTo(o.CNP);
     }
     
     @Override
